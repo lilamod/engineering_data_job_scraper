@@ -1,5 +1,3 @@
-# utils.py
-# Utility functions for the scraper
 
 import logging
 import re
@@ -12,7 +10,6 @@ def clean_text(text):
     """
     if not text:
         return ""
-    # Remove extra whitespace and normalize
     text = re.sub(r'\s+', ' ', text.strip())
     return text
 
@@ -24,7 +21,6 @@ def parse_requirements(description):
     if not description:
         return {"must_have": [], "good_to_have": [], "preferred": []}
     
-    # Regex patterns for sections (case-insensitive, flexible)
     patterns = {
         "must_have": r'(must\s+have|required|essential|qualifications)',
         "good_to_have": r'(good\s+to\s+have|nice\s+to\s+have|preferred\s+skills?|desirable)',
@@ -44,7 +40,7 @@ def parse_requirements(description):
                 matched = True
                 break
         if matched and current_section:
-            continue  # Skip header line
+            continue
         
         if current_section and line:
             requirements[current_section].append(clean_text(line))

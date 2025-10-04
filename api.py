@@ -12,14 +12,11 @@ import time
 import requests
 from webdriver_manager.chrome import ChromeDriverManager
 
-# Logging setup
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Hardcoded ChromeDriver path (adjust as needed)
 DEFAULT_DRIVER_PATH = r"E:\work\Python\engineering_data_job_scraper\chromedriver.exe"
 
-# Pydantic models
 class JobRequest(BaseModel):
     url: HttpUrl
     headless: Optional[bool] = True
@@ -32,7 +29,6 @@ class JobResponse(BaseModel):
     error: Optional[str] = None
     scraped_at: Optional[str] = None
 
-# Setup Selenium driver function
 def setup_driver(headless=True, proxy=None, download_timeout=120):
     chrome_options = Options()
     if headless:
@@ -56,7 +52,6 @@ def setup_driver(headless=True, proxy=None, download_timeout=120):
         service = Service(DEFAULT_DRIVER_PATH)
     else:
         logger.warning(f"Manual ChromeDriver path not found: {DEFAULT_DRIVER_PATH}, trying webdriver-manager...")
-        # Try webdriver-manager with retries
         max_retries = 3
         for attempt in range(max_retries):
             try:
@@ -78,20 +73,16 @@ def setup_driver(headless=True, proxy=None, download_timeout=120):
     logger.info("ChromeDriver setup completed.")
     return driver
 
-# Dummy scrape_job_details function (replace with your actual scraper logic)
 def scrape_job_details(driver, url):
     logger.info(f"Navigating to URL: {url}")
     driver.get(url)
-    # Example scraping logic (replace with your actual scraping code)
     title = driver.title
-    # Return dummy data for demonstration
     return {
         "title": title,
         "url": url,
         "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
     }
 
-# FastAPI app
 app = FastAPI(
     title="Engineering Data Analyst Job Scraper API",
     description="API for scraping job details from iCIMS and similar sites using Selenium.",

@@ -1,8 +1,3 @@
-# job_scraper/driver_manager.py
-# Dedicated module for ChromeDriver setup - Breaks circular imports.
-# NEW: Auto-detects version mismatch and falls back to webdriver-manager.
-# Imports only standard libs and Selenium; no project dependencies.
-
 import logging
 import os
 import time
@@ -16,7 +11,6 @@ from selenium.common.exceptions import WebDriverException
 
 logger = logging.getLogger(__name__)
 
-# Hardcoded manual driver path (your provided path)
 DEFAULT_DRIVER_PATH = r"E:\work\Python\engineering_data_job_scraper\chromedriver.exe"
 
 def get_chrome_version():
@@ -49,8 +43,8 @@ def get_chromedriver_version(driver_path):
             timeout=10
         )
         if result.returncode == 0:
-            version = result.stdout.strip().split()[-1]  # e.g., "114.0.5735.90"
-            major_version = version.split('.')[0]  # e.g., "114"
+            version = result.stdout.strip().split()[-1] 
+            major_version = version.split('.')[0] 
             return major_version
         else:
             logger.warning("Could not detect ChromeDriver version.")
@@ -68,7 +62,7 @@ def is_driver_compatible(driver_path, chrome_major_version):
         compatible = driver_major == chrome_major_version
         logger.info(f"Chrome version: {chrome_major_version}, Driver version: {driver_major}, Compatible: {compatible}")
         return compatible
-    return False  # If can't detect, assume incompatible to force fallback
+    return False  
 
 def setup_driver(headless=True, driver_path=None, proxy=None, download_timeout=120):
     """
@@ -95,10 +89,8 @@ def setup_driver(headless=True, driver_path=None, proxy=None, download_timeout=1
     service = None
     driver = None
     
-    # Get Chrome version for compatibility check
     chrome_major = get_chrome_version()
     
-    # Use provided or hardcoded path first, but check compatibility
     effective_path = driver_path or DEFAULT_DRIVER_PATH
     if os.path.exists(effective_path) and is_driver_compatible(effective_path, chrome_major):
         logger.info(f"Using compatible manual ChromeDriver at: {effective_path}")
@@ -109,14 +101,12 @@ def setup_driver(headless=True, driver_path=None, proxy=None, download_timeout=1
         else:
             logger.warning(f"Manual path not found: {effective_path}. Falling back to auto-download.")
     
-    # Fallback to auto-download with retries if manual failed/incompatible
     if not service:
         max_retries = 3
         for attempt in range(max_retries):
             try:
                 logger.info(f"Auto-download attempt {attempt + 1}/{max_retries}...")
                 os.environ['WDM_DOWNLOAD_TIMEOUT'] = str(download_timeout)
-                # webdriver-manager auto-matches to your Chrome version
                 driver_path_auto = ChromeDriverManager(cache_valid_range=1).install()
                 service = Service(driver_path_auto)
                 logger.info(f"Auto-downloaded compatible ChromeDriver: {driver_path_auto}")
@@ -126,7 +116,6 @@ def setup_driver(headless=True, driver_path=None, proxy=None, download_timeout=1
                 if attempt < max_retries - 1:
                     time.sleep(2 ** attempt)
                 else:
-                    # Final fallback to env var
                     env_path = os.getenv('CHROMEDRIVER_PATH')
                     if env_path and os.path.exists(env_path):
                         logger.info(f"Using env var path: {env_path}")

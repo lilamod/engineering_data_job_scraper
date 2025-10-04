@@ -1,5 +1,3 @@
-# scraper.py
-# Core scraping logic - Enhanced for iCIMS with specific selectors and regex parsing
 
 import json
 from datetime import datetime
@@ -40,7 +38,6 @@ def scrape_job_details(driver, url):
         
         wait = WebDriverWait(driver, 20)
         
-        # iCIMS-specific title selector
         title_selectors = ["h1.icims-JobTitle", ".jobTitle", "h1[class*='title']", "[data-automation-id='jobTitle']"]
         title_element = None
         for selector in title_selectors:
@@ -55,7 +52,6 @@ def scrape_job_details(driver, url):
         else:
             logger.warning("Title not found with any selector.")
         
-        # iCIMS-specific location selector
         location_selectors = [".icims-JobLocation", ".jobLocation", "[data-automation-id='jobLocation']", ".location"]
         for selector in location_selectors:
             try:
@@ -86,7 +82,6 @@ def scrape_job_details(driver, url):
             job_data["requirements"] = parse_requirements(job_data["description"])
             logger.info(f"Parsed requirements: {len(job_data['requirements']['must_have'])} must-have, {len(job_data['requirements']['preferred'])} preferred.")
         
-        # Other details (e.g., posting date)
         date_selectors = [".icims-JobDate", "[data-automation-id='jobDate']", ".posting-date"]
         for selector in date_selectors:
             try:
@@ -96,7 +91,6 @@ def scrape_job_details(driver, url):
             except NoSuchElementException:
                 continue
         
-        # Take screenshot on success for verification (optional)
         try:
             screenshot_path = "scraped_page.png"
             driver.save_screenshot(screenshot_path)
@@ -109,7 +103,6 @@ def scrape_job_details(driver, url):
         
     except Exception as e:
         logger.error(f"Error during scraping: {e}")
-        # Screenshot on error for debugging
         try:
             driver.save_screenshot("error_screenshot.png")
             logger.info("Error screenshot saved: error_screenshot.png")
